@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Australia Tax Deductions – Simple Checklist & Calculator</title>
+<style>
+  :root{
+    --ink:#e8eef6;
+    --muted:#b6c3d4;
+    --accent:#7fd1ff;
+    --accent-2:#72ffa8;
+    --card:#0b1220e6;
+    --card-2:#0e1526;
+    --line:#22314b;
+  }
+  /* Scenic dark background (royalty-free Unsplash) with gradient overlay */
+  body{
+    margin:0;
+    color:var(--ink);
+    font:16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    background:
+      linear-gradient(180deg, #060a13 30%, #0b1324 100%),
+      url("https://images.unsplash.com/photo-1502920917128-1aa500764cbd?q=80&w=2400&auto=format&fit=crop") center/cover fixed no-repeat;
+    min-height:100dvh;
+  }
+  .wrap{
+    max-width:1100px;
+    margin-inline:auto;
+    padding:24px 18px 40px;
+  }
+  header{
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+  header h1{font-size:clamp(22px,3.5vw,32px); margin:0;}
+  .tag{
+    border:1px solid var(--line); color:var(--muted);
+    padding:.25rem .6rem; border-radius:999px; font-size:12px;
+  }
+
+  .summary{
+    display:grid; gap:12px;
+    grid-template-columns: 1fr;
+    margin:16px 0 20px;
+  }
+  @media (min-width:800px){ .summary{ grid-template-columns: 1.2fr .8fr; } }
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px;
+    box-shadow: 0 10px 30px #00000055, inset 0 1px 0 #ffffff10;
+  }
+  .totals{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .totals h2{margin:0; font-size:18px; color:var(--muted);}
+  .grand{
+    font-size:clamp(22px,4vw,30px); margin:0; letter-spacing:.3px;
+    font-weight:700; color:#fff;
+  }
+  .hint{ color:var(--muted); font-size:13px; margin-top:6px; }
+
+  .pillbar{
+    display:flex; gap:8px; flex-wrap:wrap;
+    position:sticky; top:0; z-index:5; padding:10px 0;
+    background:linear-gradient(180deg,#0b1220fa,#0b1220d0 60%,transparent);
+    backdrop-filter: blur(4px);
+  }
+  .pill{
+    border:1px solid var(--line);
+    background:var(--card-2);
+    color:var(--ink); padding:.45rem .75rem; border-radius:999px;
+    font-size:14px; cursor:pointer; user-select:none;
+    transition:.15s transform ease;
+    white-space:nowrap;
+  }
+  .pill:hover{ transform: translateY(-1px); }
+  .pill.active{ outline:2px solid #7fd1ff55; background:#0f1b32; }
+
+  .tabs{ margin-top:10px; }
+  .tab{ display:none; }
+  .tab.active{ display:block; }
+
+  .grid{
+    display:grid; gap:10px;
+    grid-template-columns: 1fr;
+  }
+  @media (min-width:700px){ .grid{ grid-template-columns: 1fr 1fr; } }
+
+  .field{
+    background:linear-gradient(180deg,#0f1a2f,#0c1426);
+    border:1px solid var(--line); border-radius:12px; padding:12px;
+  }
+  .field h3{ margin:.1rem 0 .35rem; font-size:15px; }
+  .field label{ font-size:13px; color:var(--muted); display:block; margin:.15rem 0 .4rem; }
+  .row{ display:flex; gap:8px; align-items:center; }
+  input[type="number"]{
+    width:140px; padding:.5rem .6rem; border-radius:10px;
+    border:1px solid #2b3d5f; background:#0a1222; color:#e9f3ff;
+  }
+  input[type="checkbox"]{ transform:scale(1.1); }
+  .ex{ font-size:12px; color:#9bc3ff; margin-top:.35rem; }
+  .q{ font-size:12px; color:#b8ffc9; margin-top:.35rem; }
+  .catTotal{
+    margin-top:10px; font-size:14px; color:#dfe9ff;
+    border-top:1px dashed #244; padding-top:8px;
+  }
+  .footer{
+    margin-top:26px; color:var(--muted); font-size:12px;
+  }
+  .kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background:#0a1426; border:1px solid #20304a; border-radius:6px; padding:2px 6px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Australia Tax Deductions — Simple Checklist & Calculator</h1>
+      <span class="tag">Individual • FY2024–25</span>
+      <span class="tag">Scenic Dark Mode</span>
+    </header>
+
+    <!-- Top summary -->
+    <section class="summary">
+      <div class="card">
+        <div class="totals">
+          <h2>Estimated total deductions</h2>
+          <div class="grand" id="grandTotal">$0</div>
+        </div>
+        <div class="hint">
+          Enter amounts (AUD). Use real figures from your records. The tool simply adds them up.
+        </div>
+      </div>
+      <div class="card">
+        <strong>Quick Reminders</strong>
+        <ul class="hint" style="margin:8px 0 0 18px;">
+          <li>You must have spent the money yourself and not been reimbursed.</li>
+          <li>It must directly relate to earning your income.</li>
+          <li>You need a record (receipt, logbook, diary, etc.).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Tabs nav -->
+    <nav class="pillbar" id="pillbar"></nav>
+
+    <!-- Tabs content -->
+    <section class="tabs" id="tabs"></section>
+
+    <div class="footer">
+      Disclaimer: This is a general checklist and calculator. It does not consider your specific circumstances and is not tax advice. Check current ATO rules before lodging.  
+      Tip: On GitHub Pages, just commit this file to a repo and open it. Press <span class="kbd">Ctrl/Cmd + S</span> in your browser to save changes to your own copy.
+    </div>
+  </div>
+
+<script>
+/* ---------- Categories, prompts, and example fields ---------- */
+const CATEGORIES = [
+  {
+    key:"work-travel",
+    title:"Work-Related Car & Travel",
+    hint:"Work trips between worksites or to meetings (not regular home-to-work). Keep a logbook or records.",
+    fields:[
+      { label:"Cents-per-km trips (enter your own total)", ex:"e.g. 1,200 km × your rate → 1020", q:"Did you drive to off-site client meetings?" },
+      { label:"Parking, tolls (work trips only)", ex:"e.g. 12.50 + 18.20 + 9.00 → 39.70" },
+      { label:"Public transport, taxis, rideshare (work trips)", ex:"e.g. train to training day → 8.10" },
+      { label:"Accommodation & meals (overnight work travel)", ex:"Use receipts/allowances records" }
+    ]
+  },
+  {
+    key:"home-office",
+    title:"Home Office / WFH",
+    hint:"Costs when you work from home (hours method or actual costs). Keep hours/records.",
+    fields:[
+      { label:"WFH method total (enter your own calc)", ex:"e.g. hours × fixed rate → 540", q:"Did you work from home regularly and keep a record of hours?" },
+      { label:"Office furniture/equipment (under instant write-off threshold)", ex:"chair 160, lamp 45 → 205" },
+      { label:"Depreciation (items over threshold, business % only)", ex:"e.g. laptop 1,800 over useful life" },
+      { label:"Electricity/consumables (actual cost method)", ex:"printer ink 68.90, paper 12.00" }
+    ]
+  },
+  {
+    key:"self-education",
+    title:"Self-Education",
+    hint:"Courses directly related to your current job that improve or maintain skills.",
+    fields:[
+      { label:"Course fees (non-HECS/HELP paid by you)", ex:"short course 420", q:"Did your course directly relate to your current role?" },
+      { label:"Textbooks & journals", ex:"data manual 79" },
+      { label:"Stationery, printing", ex:"notebooks 14, printing 22" },
+      { label:"Travel to campus/training (work-related)", ex:"bus fares 6.40 + 5.80" }
+    ]
+  },
+  {
+    key:"tools",
+    title:"Tools, Equipment & Software",
+    hint:"Items you use to earn income. Claim work-use % only.",
+    fields:[
+      { label:"Small tools under threshold (immediate)", ex:"screwdriver set 55; PPE mask 25", q:"Did you buy any small tools you use only for work?" },
+      { label:"Software & apps (subscriptions)", ex:"IDE 149/yr; design app 21/mth" },
+      { label:"Repairs/maintenance (work items)", ex:"tool sharpening 30" },
+      { label:"Depreciation (over threshold)", ex:"camera 1,200 work-use %" }
+    ]
+  },
+  {
+    key:"clothing",
+    title:"Protective / Occupation-Specific Clothing & Laundry",
+    hint:"Protective or occupation-specific clothing (not everyday wear). Keep laundry records.",
+    fields:[
+      { label:"Protective/occupation-specific clothing", ex:"hi-vis jacket 65", q:"Is the clothing protective or a required uniform?" },
+      { label:"Laundry (eligible work clothing)", ex:"weekly washes × rate → enter total" },
+      { label:"Dry-cleaning/repairs", ex:"dry-clean 28" }
+    ]
+  },
+  {
+    key:"phone-internet",
+    title:"Phone & Internet (Work %)",
+    hint:"Claim only the work-related percentage of your costs.",
+    fields:[
+      { label:"Mobile plan (work-use % applied)", ex:"$69/mth × 12 × 30% → enter total", q:"Do you have a call/data log to justify your work %?" },
+      { label:"Home internet (work-use % applied)", ex:"$85/mth × 12 × 40% → enter total" }
+    ]
+  },
+  {
+    key:"fees-subs",
+    title:"Union Fees, Registrations & Subscriptions",
+    hint:"Professional memberships, union fees, industry journals.",
+    fields:[
+      { label:"Union/professional fees", ex:"union 520/yr", q:"Do you maintain any registration required for work?" },
+      { label:"Professional registrations/licences", ex:"annual registration 145" },
+      { label:"Industry journals & publications", ex:"journal 120" }
+    ]
+  },
+  {
+    key:"donations",
+    title:"Gifts & Donations",
+    hint:"Donations to deductible gift recipients (DGRs). No benefits received.",
+    fields:[
+      { label:"DGR cash donations", ex:"appeal 100; charity 60", q:"Did you receive anything in return (e.g. raffle ticket)?" },
+      { label:"DGR property donations", ex:"enter supported valuations" }
+    ]
+  },
+  {
+    key:"tax-agent",
+    title:"Tax Agent & Accounting",
+    hint:"Fees for managing tax affairs (this year or last year’s return).",
+    fields:[
+      { label:"Tax agent fee", ex:"preparation fee 180", q:"Did you also pay for advice or lodgement services?" },
+      { label:"Travel to tax agent", ex:"public transport 5.80" }
+    ]
+  },
+  {
+    key:"insurance",
+    title:"Income Protection Insurance (Outside Super)",
+    hint:"Premiums for income protection held outside superannuation.",
+    fields:[
+      { label:"Premiums paid (non-super policy only)", ex:"enter annual total", q:"Is this specifically income protection (not life/TPD)?" }
+    ]
+  },
+  {
+    key:"other",
+    title:"Other Work-Related",
+    hint:"Anything else directly related to earning your income with records.",
+    fields:[
+      { label:"Postage, bank fees on investment income, etc.", ex:"PO box 120; statement fee 8.50" },
+      { label:"Home office cleaning (actual method)", ex:"cleaner 30 × 6 months × work %" }
+    ]
+  }
+];
+
+/* ---------- Build UI ---------- */
+const pillbar = document.getElementById('pillbar');
+const tabs = document.getElementById('tabs');
+
+function aud(n){ 
+  const v = Number(n||0);
+  return isFinite(v) ? v.toLocaleString('en-AU',{style:'currency',currency:'AUD'}) : "$0";
+}
+
+function build(){
+  CATEGORIES.forEach((cat,idx)=>{
+    // Pills
+    const p = document.createElement('button');
+    p.className = 'pill' + (idx===0?' active':'');
+    p.textContent = cat.title;
+    p.dataset.target = cat.key;
+    pillbar.appendChild(p);
+
+    // Tab
+    const tab = document.createElement('div');
+    tab.className = 'tab card' + (idx===0?' active':'');
+    tab.id = cat.key;
+
+    const h2 = document.createElement('h2');
+    h2.style.margin = '0 0 6px';
+    h2.style.fontSize = '18px';
+    h2.textContent = cat.title;
+    tab.appendChild(h2);
+
+    const hint = document.createElement('div');
+    hint.className = 'hint';
+    hint.textContent = cat.hint;
+    tab.appendChild(hint);
+
+    const grid = document.createElement('div');
+    grid.className = 'grid';
+
+    cat.fields.forEach((f,i)=>{
+      const card = document.createElement('div');
+      card.className = 'field';
+      const h3 = document.createElement('h3'); h3.textContent = f.label; card.appendChild(h3);
+
+      const label = document.createElement('label');
+      label.textContent = 'Enter amount (AUD):';
+      card.appendChild(label);
+
+      const row = document.createElement('div'); row.className = 'row';
+      const input = document.createElement('input'); input.type='number'; input.min='0'; input.step='0.01';
+      input.placeholder = '0.00';
+      input.dataset.cat = cat.key;
+      input.addEventListener('input',updateTotals);
+      row.appendChild(input);
+
+      const cbLabel = document.createElement('label'); cbLabel.style.marginLeft='6px';
+      const cb = document.createElement('input'); cb.type='checkbox';
+      cb.title='Tick to confirm it relates to earning income and wasn’t reimbursed.';
+      cb.addEventListener('change',()=>{ card.style.borderColor = cb.checked ? '#2d7cff' : 'var(--line)'; });
+      cbLabel.appendChild(cb);
+      const small = document.createElement('span'); small.className='hint'; small.textContent=' confirm work-related & not reimbursed';
+      cbLabel.appendChild(small);
+      row.appendChild(cbLabel);
+
+      card.appendChild(row);
+
+      if(f.ex){ const ex = document.createElement('div'); ex.className='ex'; ex.textContent = 'Example: ' + f.ex; card.appendChild(ex); }
+      if(f.q){  const q  = document.createElement('div'); q.className='q'; q.textContent  = 'Prompt: ' + f.q; card.appendChild(q); }
+
+      grid.appendChild(card);
+    });
+
+    tab.appendChild(grid);
+
+    const catTotal = document.createElement('div'); catTotal.className='catTotal';
+    catTotal.innerHTML = `<strong>${cat.title} total: </strong><span id="total-${cat.key}">$0</span>`;
+    tab.appendChild(catTotal);
+
+    tabs.appendChild(tab);
+  });
+
+  // Pill switching
+  pillbar.addEventListener('click', (e)=>{
+    if(!(e.target && e.target.classList.contains('pill'))) return;
+    const id = e.target.dataset.target;
+    document.querySelectorAll('.pill').forEach(el=>el.classList.toggle('active',el===e.target));
+    document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.id===id));
+  });
+}
+
+function updateTotals(){
+  let grand = 0;
+  CATEGORIES.forEach(cat=>{
+    let sum = 0;
+    document.querySelectorAll(`input[data-cat="${cat.key}"]`).forEach(inp=>{
+      const v = parseFloat(inp.value);
+      if(isFinite(v)) sum += v;
+    });
+    document.getElementById(`total-${cat.key}`).textContent = aud(sum);
+    grand += sum;
+  });
+  document.getElementById('grandTotal').textContent = aud(grand);
+}
+
+build();
+</script>
+</body>
+</html>
